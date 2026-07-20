@@ -21,38 +21,42 @@ import 'package:todoapp/features/home/widgets/floating_widgets/home_floating_wid
 // Lightweight fakes: the real blocs need repository/domain dependencies that a
 // widget test cannot construct. Each fake extends the matching Bloc/Cubit with a
 // seeded state and no event handlers (the FAB tap never dispatches an event), and
-// declares noSuchMethod so the unimplemented domain members compile away.
-class _FakeTodoBloc extends Bloc<TodoEvent, TodoState> implements TodoBloc {
-  _FakeTodoBloc() : super(TodoInitial(todoList: const []));
+// mixes in _NoSuchMethodFake so the unimplemented domain members compile away.
+mixin _NoSuchMethodFake {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+const _kSelectedCategory = CategoryModel(id: 1, name: "All");
+
+class _FakeTodoBloc extends Bloc<TodoEvent, TodoState>
+    with _NoSuchMethodFake
+    implements TodoBloc {
+  _FakeTodoBloc() : super(TodoInitial(todoList: const []));
 }
 
 class _FakeAnalysticBloc extends Bloc<AnalysticEvent, AnalysticState>
+    with _NoSuchMethodFake
     implements AnalysticBloc {
   _FakeAnalysticBloc() : super(AnalysticInitial());
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _FakeSelectcategoryCubit extends Cubit<CategoryModel>
+    with _NoSuchMethodFake
     implements SelectcategoryCubit {
-  _FakeSelectcategoryCubit() : super(const CategoryModel(id: 1, name: "All"));
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  _FakeSelectcategoryCubit() : super(_kSelectedCategory);
 }
 
 class _FakeHomeBloc extends Bloc<HomeBlocEvent, HomeBlocState>
+    with _NoSuchMethodFake
     implements HomeBloc {
   _FakeHomeBloc()
     : super(
         LoadedCategoryState(
           categories: const [],
-          selectedCategories: const CategoryModel(id: 1, name: "All"),
+          selectedCategories: _kSelectedCategory,
         ),
       );
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
